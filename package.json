@@ -1,0 +1,9 @@
+{
+  "name": "workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tunnel support for the Expo mobile preview on Replit.",
+  "dependencies": {
+    "@expo/ngrok": "^4.1.3"
+  }
+}

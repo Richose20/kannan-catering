@@ -54,7 +54,7 @@ export default function Splash() {
     steam.value = withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), -1);
     halo.value = withRepeat(withSequence(withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 2000, easing: Easing.inOut(Easing.sin) })), -1);
   }, []);
-  const leave = () => router.replace(user ? (user.role === 'customer' ? '/(tabs)' : '/(staff)') : '/(auth)/login');
+  const leave = () => router.replace(user ? (user.role === 'customer' ? '/(tabs)' : '/(staff)') : '/(tabs)');
   useEffect(() => {
     if (Platform.OS !== 'web' || !ready) return;
     router.replace(user ? (user.role === 'customer' ? '/(tabs)' : '/(staff)') : '/(tabs)');

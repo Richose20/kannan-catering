@@ -9,14 +9,16 @@
 ## Product direction
 This is a mobile-only product: keep both customer and staff experiences in the
 Expo app. Do not make the separate React admin website the staff experience.
-The generated web bundle is only for Replit's phone-sized preview; the deliverable
-mobile app and APK come from the Expo/React Native source.
+The Replit preview should run the native Expo development server and provide an
+Expo Go QR code. The browser-exported bundle is not the primary preview.
 
 ## Run
-Use the **Start application** workflow, which runs `bash scripts/start-replit.sh`.
-It builds the Expo app for Replit's phone-sized preview, then serves it with the
-existing backend on `0.0.0.0:5000`. Customer and staff screens are both routes in
-the Expo app; `/portal/` is not part of this mobile workflow. API health is `/health`.
+Use the **Start application** workflow, which runs
+`bash scripts/start-expo-replit.sh`. It starts Expo Go with a tunnel on port 5000
+and the API on port 5001 (public port 3001). Scan the QR in Replit's Preview panel
+with Expo Go. The script sets `EXPO_PUBLIC_API_URL` to the public API address.
+Customer and staff screens are both routes in the Expo app; `/portal/` is not part
+of this mobile workflow. API health is `/health`.
 
 When the database has no staff account, the Expo login screen offers first-run
 Super Admin setup. No default account or demo bookings were created. Complete this
@@ -34,8 +36,9 @@ the administrator.
   not configured; in-app functionality remains available.
 
 ## Dependencies and builds
-Node.js 22 is required by the backend test runner. Each original app keeps its own
-package manifest and npm lockfile; there is no root workspace migration.
+Node.js 22 is required by the backend test runner. Backend, admin, and mobile keep
+their own package manifests. The small root package contains only Expo tunnel support;
+there is no root workspace migration.
 
 ```bash
 npm ci --prefix backend
@@ -65,8 +68,8 @@ passed all 72 tests using an isolated temporary schema and temporary test-only
 staff account; both were removed afterward.
 
 ## Expo and APK
-The app's shared source is in `mobile/`; the Replit preview is its phone-sized Expo
-preview, and the existing EAS profile builds the Android APK from the same routes.
+The app's shared source is in `mobile/`; Replit's Expo Go QR preview and the existing
+EAS profile use the same native routes.
 Before building a shareable APK, replace the placeholder backend URL in `mobile/eas.json`
 with the published HTTPS API URL. A phone cannot reach this workspace through
 `localhost` or the Android-emulator-only `10.0.2.2` address.

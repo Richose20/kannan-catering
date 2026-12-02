@@ -29,7 +29,7 @@ export default function StaffHome() {
     enabled: permissions.includes('dashboard.view'),
     staleTime: 15_000,
   });
-  return <StaffFrame title="Staff workspace">
+  return <StaffFrame title={user?.role === 'super_admin' || user?.role === 'admin' ? 'Admin workspace' : 'Staff workspace'}>
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 28 }}>
       <Text style={{ fontFamily: F.body, color: C.inkSoft, fontSize: 13 }}>
         Welcome, {user?.name ?? 'team member'}. Your access is limited to the staff tools assigned to your role.

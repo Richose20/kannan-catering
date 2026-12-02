@@ -54,7 +54,7 @@ export default function Splash() {
     steam.value = withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), -1);
     halo.value = withRepeat(withSequence(withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 2000, easing: Easing.inOut(Easing.sin) })), -1);
   }, []);
-  const leave = () => router.replace(user ? '/(tabs)' : '/(auth)/login');
+  const leave = () => router.replace(user ? (user.role === 'customer' ? '/(tabs)' : '/(staff)') : '/(auth)/login');
   const [entered, setEntered] = useState(false), [armed, setArmed] = useState(false);
   useEffect(() => { const t = setTimeout(() => setArmed(true), 2600); return () => clearTimeout(t); }, []);
   // The visitor enters by sliding the gold knob (or after a long idle). We wait for the session check to finish first.

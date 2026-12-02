@@ -83,6 +83,9 @@ if (DOWNLOADS && fs.existsSync(DOWNLOADS)) app.use('/downloads', express.static(
 if (ADMIN_DIST && fs.existsSync(path.join(ADMIN_DIST, 'index.html'))) {
   app.use('/portal', express.static(ADMIN_DIST, { index: false, maxAge: '1h' }));
   app.get(/^\/portal(\/.*)?$/, (_q, res) => res.sendFile(path.join(ADMIN_DIST, 'index.html')));
+} else if (CUSTOMER_INDEX && fs.existsSync(CUSTOMER_INDEX)) {
+  // Keep old staff-portal bookmarks on the Expo sign-in flow instead of a separate web login.
+  app.get(/^\/portal(\/.*)?$/, (_q, res) => res.redirect('/'));
 }
 app.get('/', (_q, res) => {
   const apk = DOWNLOADS && fs.existsSync(DOWNLOADS) ? fs.readdirSync(DOWNLOADS).find((f) => f.endsWith('.apk')) : undefined;

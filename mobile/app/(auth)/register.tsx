@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { AuthFrame } from '../../src/components/AuthFrame';
 import { Field, GoldButton } from '../../src/components/ui';
 import { useAuth } from '../../src/store/auth';
 import { C, F } from '../../src/theme';
 export default function Register() {
+  const router = useRouter();
   const register = useAuth((s) => s.register);
   const [f, setF] = useState({ name: '', phone: '', email: '', password: '' });
   const [errs, setErrs] = useState<Record<string, string>>({}), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
   const go = async () => {
     setErr(''); setErrs({}); setBusy(true);
-    try { await register({ ...f, email: f.email || undefined }); }
+    try { await register({ ...f, email: f.email || undefined }); router.replace('/(tabs)'); }
     catch (e: any) { setErr(e.message); if (e.details) setErrs(Object.fromEntries(Object.entries(e.details).map(([k, v]) => [k, (v as string[])[0]]))); }
     setBusy(false);
   };

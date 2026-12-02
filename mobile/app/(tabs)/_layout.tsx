@@ -20,6 +20,7 @@ export default function TabsLayout() {
   const { user, ready } = useAuth();
   useEffect(() => { if (user) registerPush(); }, [user?.id]);
   if (ready && !user) return <Redirect href="/(auth)/login" />;
+  if (ready && user && user.role !== 'customer') return <Redirect href="/(staff)" />;
   return (
     <Tabs screenOptions={{ headerShown: false, animation: 'shift', tabBarActiveTintColor: C.green, tabBarInactiveTintColor: '#5B4B3E', tabBarLabelStyle: { fontFamily: F.bodyMed, fontSize: 11 },
       tabBarStyle: { backgroundColor: '#fff', borderTopWidth: 0, height: 72, paddingTop: 8, paddingBottom: 10, borderTopLeftRadius: 26, borderTopRightRadius: 26, shadowColor: '#5B3A00', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: -4 }, elevation: 12 } }}>

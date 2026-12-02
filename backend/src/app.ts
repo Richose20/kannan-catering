@@ -88,6 +88,8 @@ if (ADMIN_DIST && fs.existsSync(path.join(ADMIN_DIST, 'index.html'))) {
   app.get(/^\/portal(\/.*)?$/, (_q, res) => res.redirect('/'));
 }
 app.get('/', (_q, res) => {
+  // Preview proxies may omit Sec-Fetch-Dest on the initial request, so serve Expo here too.
+  if (CUSTOMER_INDEX && fs.existsSync(CUSTOMER_INDEX)) return res.sendFile(CUSTOMER_INDEX);
   const apk = DOWNLOADS && fs.existsSync(DOWNLOADS) ? fs.readdirSync(DOWNLOADS).find((f) => f.endsWith('.apk')) : undefined;
   res.type('html').send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kannan A to Z Catering</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff8e1;font-family:system-ui,sans-serif;color:#2b1b12}main{max-width:420px;padding:28px;text-align:center}a.b{display:block;margin:12px 0;padding:14px;border-radius:14px;text-decoration:none;font-weight:600}a.p{background:#145a32;color:#fff}a.s{background:#fff;color:#145a32;border:1px solid #d9c9a0}</style>

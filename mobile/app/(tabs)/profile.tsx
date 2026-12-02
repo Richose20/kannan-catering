@@ -1,6 +1,7 @@
 import { View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
+import { Redirect } from 'expo-router';
 import { Screen, Card, GoldButton } from '../../src/components/ui';
 import { Logo } from '../../src/components/Logo';
 import { api } from '../../src/lib/api';
@@ -8,7 +9,8 @@ import { useAuth } from '../../src/store/auth';
 import { C, F } from '../../src/theme';
 export default function Profile() {
   const { user, logout } = useAuth(); const r = useRouter();
-  const n = useQuery({ queryKey: ['notifs'], queryFn: () => api<any[]>('/notifications') });
+  const n = useQuery({ queryKey: ['notifs'], queryFn: () => api<any[]>('/notifications'), enabled: !!user });
+  if (!user) return <Redirect href="/(auth)/login" />;
   return <Screen title="Profile"><View style={{ maxWidth: 640, width: '100%', alignSelf: 'center', gap: 12 }}>
     <Card style={{ alignItems: 'center' }}><Logo height={90} /><Text style={{ fontFamily: F.display, fontSize: 28, color: C.maroon, marginTop: 8 }}>{user?.name}</Text><Text style={{ fontFamily: F.body, color: C.inkSoft }}>{user?.phone}{user?.email ? ` · ${user.email}` : ''}</Text></Card>
     <Card delay={80}><Text style={{ fontFamily: F.display, fontSize: 22, color: C.maroon, marginBottom: 6 }}>Notifications</Text>

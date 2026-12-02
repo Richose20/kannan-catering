@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { Redirect, useRouter, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Animated, { FadeInRight, FadeOutLeft, useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { Screen, Field, GoldButton, Chip, Tamil, Card, VegMark } from '../../src/components/ui';
 import { DatePick } from '../../src/components/DatePick';
 import { useMenu, estimate } from '../../src/store/menu';
-import { useAuth } from '../../src/store/auth';
+import { useAuth, type User } from '../../src/store/auth';
 import { api } from '../../src/lib/api';
 import { C, F, inr } from '../../src/theme';
 
@@ -15,7 +15,14 @@ const SLOTS = ['Morning', 'Afternoon', 'Evening'] as const;
 const STEPS = ['You', 'Event', 'Food', 'Review'];
 
 export default function NewRequest() {
-  const { func: funcParam } = useLocalSearchParams<{ func?: string }>(); const r = useRouter(); const qc = useQueryClient(); const user = useAuth((s) => s.user)!;
+  const user = useAuth((s) => s.user);
+  if (!user) return <Redirect href="/(auth)/login" />;
+  if (user.role !== 'customer') return <Redirect href="/(staff)" />;
+  return <NewRequestForm user={user} />;
+}
+
+function NewRequestForm({ user }: { user: User }) {
+  const { func: funcParam } = useLocalSearchParams<{ func?: string }>(); const r = useRouter(); const qc = useQueryClient();
   const { pkg, dishes, guests: g0, clear } = useMenu(); const list = Object.values(dishes);
   const [step, setStep] = useState(0); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const [f, setF] = useState({ name: user.name, phone: user.phone, email: user.email ?? '', address: '', func: (FUNCS.some(([k]) => k === funcParam) ? funcParam : 'wedding') as string, date: '', slot: 'Morning' as string, time: '', venue: '', venueAddr: '', guests: String(g0), pref: (pkg?.foodType === 'non_veg' ? 'non_veg' : 'veg') as 'veg' | 'non_veg' | 'both', special: '', notes: '' });

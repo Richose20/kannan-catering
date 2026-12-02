@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, useWindowDimensions, StyleSheet } from 'react-native';
+import { View, Text, useWindowDimensions, StyleSheet, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, withSequence, withSpring, Easing, interpolate, runOnJS } from 'react-native-reanimated';
@@ -55,6 +55,10 @@ export default function Splash() {
     halo.value = withRepeat(withSequence(withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 2000, easing: Easing.inOut(Easing.sin) })), -1);
   }, []);
   const leave = () => router.replace(user ? (user.role === 'customer' ? '/(tabs)' : '/(staff)') : '/(auth)/login');
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !ready) return;
+    router.replace(user ? (user.role === 'customer' ? '/(tabs)' : '/(staff)') : '/(tabs)');
+  }, [ready, user, router]);
   const [entered, setEntered] = useState(false), [armed, setArmed] = useState(false);
   useEffect(() => { const t = setTimeout(() => setArmed(true), 2600); return () => clearTimeout(t); }, []);
   // The visitor enters by sliding the gold knob (or after a long idle). We wait for the session check to finish first.
@@ -84,6 +88,7 @@ export default function Splash() {
   const w0 = wisp(0), w1 = wisp(1), w2 = wisp(2);
   const ringD = logoW * 1.18, lampY = H - lH + lH * (130 / 570), lampL = lotX + lotW * (458 / 620), lampR = lotX + lotW * (588 / 620);
   const tagW = Math.max(150, Math.min(W * 0.7, 270, lampL - 34));
+  if (Platform.OS === 'web') return null;
   return (
     <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <Animated.View style={[StyleSheet.absoluteFill, stage]}>

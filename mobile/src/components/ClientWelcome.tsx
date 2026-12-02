@@ -17,7 +17,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 /** Greets the customer after sign-in with what matters right now: quotations, confirmed functions, next step. */
 export function ClientWelcome() {
   const r = useRouter(); const user = useAuth((s) => s.user);
-  const q = useQuery({ queryKey: ['requests'], queryFn: () => api<Row[]>('/requests') });
+  const q = useQuery({ queryKey: ['requests'], queryFn: () => api<Row[]>('/requests'), enabled: !!user });
   const [open, setOpen] = useState(false);
   useEffect(() => { if (user && q.data && shownFor !== user.id) { shownFor = user.id; setOpen(true); } }, [user?.id, q.data]);
   if (!user || !open || !q.data) return null;

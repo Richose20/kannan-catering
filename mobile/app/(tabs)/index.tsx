@@ -46,7 +46,7 @@ const SLIDES: Slide[] = [
 export default function Home() {
   const r = useRouter(); const user = useAuth((s) => s.user); const { width } = useWindowDimensions(); const W = Math.min(width, 520);
   const popular = usePackages(); const { pkg, setPackage } = useMenu();
-  const notifs = useQuery({ queryKey: ['notifs'], queryFn: () => api<any[]>('/notifications'), refetchInterval: 20_000 });
+  const notifs = useQuery({ queryKey: ['notifs'], queryFn: () => api<any[]>('/notifications'), refetchInterval: 20_000, enabled: !!user });
   const unread = notifs.data?.filter((n) => !n.readAt).length ?? 0;
 
   const pk = popular.data ?? [];

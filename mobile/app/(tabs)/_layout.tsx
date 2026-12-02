@@ -19,16 +19,15 @@ const pill = (render: (c: string) => ReactElement) => ({ focused }: { focused: b
 export default function TabsLayout() {
   const { user, ready } = useAuth();
   useEffect(() => { if (user) registerPush(); }, [user?.id]);
-  if (ready && !user) return <Redirect href="/(auth)/login" />;
   if (ready && user && user.role !== 'customer') return <Redirect href="/(staff)" />;
   return (
     <Tabs screenOptions={{ headerShown: false, animation: 'shift', tabBarActiveTintColor: C.green, tabBarInactiveTintColor: '#5B4B3E', tabBarLabelStyle: { fontFamily: F.bodyMed, fontSize: 11 },
       tabBarStyle: { backgroundColor: '#fff', borderTopWidth: 0, height: 72, paddingTop: 8, paddingBottom: 10, borderTopLeftRadius: 26, borderTopRightRadius: 26, shadowColor: '#5B3A00', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: -4 }, elevation: 12 } }}>
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: pill((c) => <Ionicons name="home" size={22} color={c} />) }} />
       <Tabs.Screen name="menu" options={{ title: 'Menu', tabBarIcon: pill((c) => <MaterialCommunityIcons name="silverware-fork-knife" size={22} color={c} />) }} />
-      <Tabs.Screen name="requests" options={{ title: 'My Requests', tabBarIcon: pill((c) => <MaterialCommunityIcons name="clipboard-text-outline" size={22} color={c} />) }} />
-      <Tabs.Screen name="bookings" options={{ title: 'Bookings', tabBarIcon: pill((c) => <MaterialCommunityIcons name="calendar-month-outline" size={22} color={c} />) }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: pill((c) => <Ionicons name="person-outline" size={22} color={c} />) }} />
+      <Tabs.Screen name="requests" options={{ href: user ? undefined : null, title: 'My Requests', tabBarIcon: pill((c) => <MaterialCommunityIcons name="clipboard-text-outline" size={22} color={c} />) }} />
+      <Tabs.Screen name="bookings" options={{ href: user ? undefined : null, title: 'Bookings', tabBarIcon: pill((c) => <MaterialCommunityIcons name="calendar-month-outline" size={22} color={c} />) }} />
+      <Tabs.Screen name="profile" options={{ title: user ? 'Profile' : 'Sign in', tabBarIcon: pill((c) => <Ionicons name={user ? 'person-outline' : 'log-in-outline'} size={22} color={c} />) }} />
     </Tabs>
   );
 }

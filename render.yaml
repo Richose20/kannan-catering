@@ -1,0 +1,23 @@
+# Render.com blueprint: managed PostgreSQL + the API/admin container. New > Blueprint > select this repository.
+databases:
+  - name: kannan-db
+    plan: basic-256mb
+    databaseName: kannan_catering
+    user: kannan
+services:
+  - type: web
+    name: kannan-catering
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - { key: DATABASE_URL, fromDatabase: { name: kannan-db, property: connectionString } }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: BOOTSTRAP_ADMIN_PHONE, value: "9000000001" }
+      - { key: BOOTSTRAP_ADMIN_USERNAME, value: admin }
+      - { key: BOOTSTRAP_ADMIN_PASSWORD, sync: false }     # you choose this in the Render dashboard
+      - { key: PUBLIC_URL, sync: false }                   # https://kannan-catering.onrender.com (shown after the first deploy)
+      - { key: BUSINESS_PHONE, sync: false }
+      - { key: BUSINESS_EMAIL, sync: false }
+      - { key: BUSINESS_ADDRESS, sync: false }
+      - { key: BUSINESS_FSSAI, sync: false }

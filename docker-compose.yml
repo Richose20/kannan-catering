@@ -1,0 +1,19 @@
+# Self-hosted production (any VPS with Docker). Put an HTTPS reverse proxy (Caddy/Nginx) in front of port 4000.
+#   cp .env.production.example .env.production   # fill in, then:
+#   docker compose --env-file .env.production up -d --build
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment: { POSTGRES_USER: kannan, POSTGRES_PASSWORD: "${DB_PASSWORD}", POSTGRES_DB: kannan_catering }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U kannan -d kannan_catering"], interval: 5s, retries: 10 }
+  api:
+    build: .
+    restart: always
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["4000:4000"]
+    env_file: .env.production
+    environment: { DATABASE_URL: "postgres://kannan:${DB_PASSWORD}@db:5432/kannan_catering" }
+    volumes: [uploads:/app/backend/uploads, ./downloads:/app/downloads:ro]
+volumes: { pgdata: {}, uploads: {} }

@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "Kannan A to Z Catering",
+    "slug": "kannan-a-to-z-catering",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/kannan-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#2A0808"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.richose.kannancatering"
+    },
+    "android": {
+      "package": "com.richose.kannancatering",
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFF8E1"
+      },
+      "versionCode": 1,
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "color": "#7A1F1F"
+        }
+      ]
+    ],
+    "scheme": "kannancatering",
+    "extra": {
+      "apiUrl": "http://10.0.2.2:4000"
+    }
+  }
+}

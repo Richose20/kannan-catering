@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.expo
+mobile
+preview
+docs
+backend/uploads
+backend/.env
+.git

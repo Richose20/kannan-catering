@@ -1,0 +1,11 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthProvider } from './auth';
+import App from './App';
+import './styles.css';
+import './theme.css';
+import './luxe.css';
+const qc = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true, staleTime: 500 } } });
+createRoot(document.getElementById('root')!).render(<React.StrictMode><QueryClientProvider client={qc}>{import.meta.env.VITE_MEMORY_ROUTER ? <MemoryRouter><AuthProvider><App /></AuthProvider></MemoryRouter> : <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}><AuthProvider><App /></AuthProvider></BrowserRouter>}</QueryClientProvider></React.StrictMode>);

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, useWindowDimensions, StyleSheet, Platform } from 'react-native';
+import { View, Text, useWindowDimensions, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, withSequence, withSpring, Easing, interpolate, runOnJS } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, withSequence, withSpring, Easing, interpolate } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, RadialGradient, Stop, Circle } from 'react-native-svg';
 import { FlowerFall } from '../src/components/FlowerFall';
@@ -54,19 +54,21 @@ export default function Splash() {
     steam.value = withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), -1);
     halo.value = withRepeat(withSequence(withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 2000, easing: Easing.inOut(Easing.sin) })), -1);
   }, []);
-  const leave = () => router.replace(user ? (user.role === 'customer' ? '/(tabs)' : '/(staff)') : '/(tabs)');
-  useEffect(() => {
-    if (Platform.OS !== 'web' || !ready) return;
-    router.replace(user ? (user.role === 'customer' ? '/(tabs)' : '/(staff)') : '/(tabs)');
-  }, [ready, user, router]);
   const [entered, setEntered] = useState(false), [armed, setArmed] = useState(false);
   useEffect(() => { const t = setTimeout(() => setArmed(true), 2600); return () => clearTimeout(t); }, []);
-  // The visitor enters by sliding the gold knob (or after a long idle). We wait for the session check to finish first.
-  useEffect(() => { const t = setTimeout(() => setEntered(true), 16000); return () => clearTimeout(t); }, []);
+  // Keep the intro visible before entering, even when reduced motion disables animations.
+  useEffect(() => { const t = setTimeout(() => setEntered(true), 6000); return () => clearTimeout(t); }, []);
   useEffect(() => {
     if (!ready || !entered) return;
-    out.value = withTiming(1, { duration: 650, easing: Easing.in(Easing.cubic) }, (fin) => { if (fin) runOnJS(leave)(); });
-  }, [ready, entered, user]);
+    let navigation: ReturnType<typeof setTimeout> | undefined;
+    const transition = setTimeout(() => {
+      out.value = withTiming(1, { duration: 650, easing: Easing.in(Easing.cubic) });
+      navigation = setTimeout(() => {
+        router.replace(user && user.role !== 'customer' ? '/(staff)' : '/(tabs)');
+      }, 650);
+    }, Math.max(0, MIN_MS - (Date.now() - started)));
+    return () => { clearTimeout(transition); if (navigation) clearTimeout(navigation); };
+  }, [ready, entered, user?.role, router, started, out]);
 
   const stage = useAnimatedStyle(() => ({ opacity: 1 - out.value, transform: [{ scale: 1 + out.value * 0.25 }] }));
   const garFront = useAnimatedStyle(() => ({ opacity: Math.min(1, gar.value * 2), transform: [{ translateY: (1 - gar.value) * -gH }, { rotate: `${sway.value * 1.3}deg` }], transformOrigin: '50% 0%' }));
@@ -88,9 +90,8 @@ export default function Splash() {
   const w0 = wisp(0), w1 = wisp(1), w2 = wisp(2);
   const ringD = logoW * 1.18, lampY = H - lH + lH * (130 / 570), lampL = lotX + lotW * (458 / 620), lampR = lotX + lotW * (588 / 620);
   const tagW = Math.max(150, Math.min(W * 0.7, 270, lampL - 34));
-  if (Platform.OS === 'web') return null;
   return (
-    <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+    <View testID="welcome-splash" style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <Animated.View style={[StyleSheet.absoluteFill, stage]}>
         <LinearGradient colors={['#FFFFFF', '#FFFEFB', '#FFFFFF']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
 

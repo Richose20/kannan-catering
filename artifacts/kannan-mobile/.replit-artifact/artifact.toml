@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/"
+title = "Kannan A to Z Catering"
+description = "The existing Kannan catering mobile app for customers and native staff, preserving its menus, bookings, quotations, payments, branding, and role-based access."
+version = "1.0.0"
+id = "artifacts/kannan-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/" ]
+localPort = 19617
+
+[services.development]
+run = "pnpm --filter @workspace/kannan-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/kannan-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/kannan-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "19617"
+BASE_PATH = "/"

@@ -1,0 +1,2 @@
+- [Replit PDF testing](replit-pdf-testing.md) — use system Chromium and a longer test timeout for multi-PDF scenarios.
+- [Native preview expectations](native-preview.md) — the user requires Replit’s mobile device tabs and QR, not a phone-sized web page or terminal QR.

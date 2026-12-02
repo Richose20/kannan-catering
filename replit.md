@@ -1,75 +1,58 @@
-# Kannan A to Z Catering on Replit
-
-## Existing stack
-- `backend/`: Node.js / TypeScript, Express, Drizzle, PostgreSQL.
-- `admin/`: React / Vite staff portal.
-- `mobile/`: Expo / React Native customer app, kept in its original structure.
-- `preview/build.py` is a legacy export script tied to another machine. It is not the live application.
+# Kannan A to Z Catering
 
 ## Product direction
-This is a mobile-only product: keep both customer and staff experiences in the
-Expo app. Do not make the separate React admin website the staff experience.
-The Replit preview should run the native Expo development server and provide an
-Expo Go QR code. The browser-exported bundle is not the primary preview.
+This is a mobile-only product. Both customer and staff experiences belong in
+the existing Expo app. The imported React admin website is legacy source, not
+the primary staff experience. Keep the native mobile Preview and Expo Go QR;
+a browser export is not a replacement.
 
-## Run
-Use the **Start application** workflow, which runs
-`bash scripts/start-expo-replit.sh`. It starts Expo Go with a tunnel on port 5000
-and the API on port 5001 (public port 3001). Scan the QR in Replit's Preview panel
-with Expo Go. The script sets `EXPO_PUBLIC_API_URL` to the public API address.
-Customer and staff screens are both routes in the Expo app; `/portal/` is not part
-of this mobile workflow. API health is `/health`.
+## Workspace
+- `artifacts/kannan-mobile/`: original Expo Router app, including `app/`,
+  `src/`, assets, fonts, identifiers, and existing EAS APK profiles.
+- `artifacts/api-server/`: existing Express backend and all its routers,
+  assets, migrations, and tests, adapted to the workspace database pool.
+- `lib/db/src/schema/kannan.ts`: original Drizzle schema.
+- `lib/api-spec/`: public API contracts; generated workspace clients remain
+  available. The app retains its original authenticated client and refresh flow.
+- `.migration-backup/`: original imported sources, including the legacy admin.
 
-When the database has no staff account, the Expo login screen offers first-run
-Super Admin setup. No default account or demo bookings were created. Complete this
-setup before sharing the development URL: the first person to complete it becomes
-the administrator.
+## Running
+Use managed workflows:
+- `artifacts/kannan-mobile: expo`
+- `artifacts/api-server: API Server`
 
-## Environment
-- `DATABASE_URL`: Replit-managed development PostgreSQL database.
-- `JWT_SECRET`: optional dedicated signing secret; the development launcher uses the
-  existing `SESSION_SECRET` if it is absent. Neither secret is stored in code.
-- Chromium is installed through Nix. The launcher discovers `CHROMIUM_PATH` for PDF generation.
-- The launcher sets development-only `PORT`, `ADMIN_DIST`, `DOWNLOADS_DIR`, and
-  `PUBLIC_URL`. Production security settings are not changed.
-- Email requires the existing `SMTP_*` configuration. Without it, email delivery is
-  not configured; in-app functionality remains available.
+The mobile workflow supplies the current public API domain. Native and browser
+clients use `/api`; original unprefixed API paths remain available for existing
+APK clients and signed PDF links. No manual tunnel or fixed public port is needed.
+The API keeps `/health` and also exposes `/api/health` and `/api/healthz`.
+The API startup discovers Chromium for PDF generation.
 
-## Dependencies and builds
-Node.js 22 is required by the backend test runner. Backend, admin, and mobile keep
-their own package manifests. The small root package contains only Expo tunnel support;
-there is no root workspace migration.
+## Data and sessions
+Keep the existing database, schema, roles, and tokens. Do not push the schema,
+reset, reseed, or run migrations automatically. A dedicated `JWT_SECRET` takes
+precedence; otherwise the existing `SESSION_SECRET` preserves the old launcher's
+signing behavior. Never print either secret.
 
-```bash
-npm ci --prefix backend
-npm ci --prefix admin
-npm --prefix admin run build
-npm --prefix backend run build
-```
+Some imported backend tests perform factory resets and delete shared rows.
+Never run them against business data. Use an isolated disposable database/schema
+for the full suite. First-run admin setup is only available if no staff exists;
+do not create default accounts or demo bookings.
 
-## Database initialization
-The development database was initialized once using the existing migrations and
-menu seed. To initialize a new development database, run from the project root:
+## Native identity and release safety
+Keep `com.richose.kannancatering`, the `kannancatering` scheme, original branding,
+fonts, and SDK 54 native package versions. The generated scaffold SDK is not an
+authorization to upgrade the imported product.
 
-```bash
-export JWT_SECRET="${JWT_SECRET:-$SESSION_SECRET}"
-cd backend
-npm run db:migrate
-npm run db:seed
-```
+Static `app.json` is required. The local release API config plugin and EAS
+post-install check replace the old dynamic config's guard: release builds must
+receive a real deployed HTTPS `EXPO_PUBLIC_API_URL`. The existing EAS profiles
+still contain placeholders and intentionally fail until configured. Do not use
+the temporary development URL as a production URL.
 
-Do not put migrations or seeds into server startup. Do not point the test suite at
-business data: some imported tests perform a factory reset and delete shared rows.
-Use a separate disposable test database/schema for the full suite.
-On Replit, point `CHROMIUM_PATH` at `command -v chromium`, run test files
-sequentially, and allow 30 seconds per test: several PDF scenarios launch multiple
-browsers and exceed Vitest's default five-second limit. The setup verification
-passed all 72 tests using an isolated temporary schema and temporary test-only
-staff account; both were removed afterward.
-
-## Expo and APK
-The app's shared source is in `mobile/`; Replit's Expo Go QR preview and the existing
-EAS profile use the same native routes.
-Before building a shareable APK, replace the placeholder backend URL in `mobile/eas.json`
-with the published HTTPS API URL. A phone cannot reach this workspace through
-`localhost` or the Android-emulator-only `10.0.2.2` address.
+## Verification
+- `node scripts/check-kannan-migration.mjs`: source, identity, assets, session,
+  and native package parity without writing to the database.
+- `pnpm --filter @workspace/api-spec run codegen`: regenerate shared helpers.
+- Runtime checks use the public API domain and the dedicated Expo domain.
+- Physical-device behavior requires actual Expo Go testing; successful bundles
+  alone are not evidence of a physical-phone test.

@@ -24,6 +24,10 @@ export const setLogoutHandler = (fn: () => void) => { onLogout = fn; };
 
 async function raw(path: string, init: RequestInit = {}, auth = true) {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(init.headers as Record<string, string>) };
+  // Let fetch set the multipart boundary for the original menu/receipt uploads.
+  if (typeof FormData !== 'undefined' && init.body instanceof FormData) {
+    for (const key of Object.keys(headers)) if (key.toLowerCase() === 'content-type') delete headers[key];
+  }
   if (auth && tokens) headers.Authorization = `Bearer ${tokens.access}`;
   return fetch(API_URL + path, { ...init, headers });
 }
@@ -38,14 +42,21 @@ async function refresh() {
   })().finally(() => { refreshing = null; });
   return refreshing;
 }
-export async function api<T = any>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+export async function apiResponse(path: string, init: RequestInit & { json?: unknown } = {}): Promise<Response> {
   const opts = { ...init, body: init.json !== undefined ? JSON.stringify(init.json) : init.body };
   let r: Response;
   try { r = await raw(path, opts); } catch { throw new ApiError(0, 'Cannot reach the server. Check your internet connection.'); }
   if (r.status === 401 && tokens && !path.startsWith('/auth/')) {
     if (await refresh()) r = await raw(path, opts); else { onLogout(); }
   }
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new ApiError(r.status, data.error ?? 'Something went wrong', data.details);
-  return data as T;
+  if (!r.ok) {
+    const data = await r.json().catch(() => ({}));
+    throw new ApiError(r.status, data.error ?? 'Something went wrong', data.details);
+  }
+  return r;
+}
+
+export async function api<T = any>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+  const response = await apiResponse(path, init);
+  return await response.json().catch(() => ({})) as T;
 }

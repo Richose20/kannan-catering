@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-query';
 import { AppState, Platform } from 'react-native';
 import { useFonts } from 'expo-font';
@@ -32,7 +33,8 @@ export default function Root() {
   // Never block the app on fonts: fall back to system fonts if loading fails or is slow.
   if (!fontsLoaded && !fontError && !waited) return null;
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.cream }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.cream, overflow: 'hidden' }}>
+      <KeyboardProvider>
       <TouchBurstProvider>
       <QueryClientProvider client={qc}>
         <Stack screenOptions={{ headerShown: false, animation: 'ios_from_right', contentStyle: { backgroundColor: C.cream } }}>
@@ -41,6 +43,7 @@ export default function Root() {
         </Stack>
       </QueryClientProvider>
       </TouchBurstProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

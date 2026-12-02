@@ -1,2 +1,3 @@
 - [Migration install constraints](migration-install-constraints.md) — scaffold lockfiles can hit both firewall blocks and release-age limits; preserve both protections.
 - [Expo workspace type resolution](expo-workspace-types.md) — fresh frozen installs can expose missing transitive React types despite successful native exports.
+- [Expo browser test scoping](expo-browser-test-scoping.md) — retained routes and modal animations can make generic browser selectors target the wrong native screen.

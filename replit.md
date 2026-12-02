@@ -6,6 +6,12 @@ the existing Expo app. The imported React admin website is legacy source, not
 the primary staff experience. Keep the native mobile Preview and Expo Go QR;
 a browser export is not a replacement.
 
+The original Git upload is the visual and functional reference for **both**
+admin and customer panels. The user wants the same panels they uploaded, not
+redesigned or simplified replacements. Port the original admin interface to
+native Expo without replacing its dashboard, screens, or actions with generic
+staff-tool lists. Keep customer screens that already match the upload unchanged.
+
 ## Workspace
 - `artifacts/kannan-mobile/`: original Expo Router app, including `app/`,
   `src/`, assets, fonts, identifiers, and existing EAS APK profiles.
@@ -40,8 +46,8 @@ do not create default accounts or demo bookings.
 
 ## Native identity and release safety
 Keep `com.richose.kannancatering`, the `kannancatering` scheme, original branding,
-fonts, and SDK 54 native package versions. The generated scaffold SDK is not an
-authorization to upgrade the imported product.
+fonts, and the user-approved SDK 57 native package versions. The generated
+scaffold SDK is not an authorization to upgrade the imported product again.
 
 Static `app.json` is required. The local release API config plugin and EAS
 post-install check replace the old dynamic config's guard: release builds must

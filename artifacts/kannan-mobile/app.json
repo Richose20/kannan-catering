@@ -52,6 +52,15 @@
           "resizeMode": "contain",
           "backgroundColor": "#2A0808"
         }
+      ],
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Kannan to attach menu photos and expense receipts.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "scheme": "kannancatering",

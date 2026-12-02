@@ -130,7 +130,7 @@ export default function Splash() {
         {/* the real uploaded logo, never redrawn */}
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: W / 2 - logoW / 2, top: cy - logoH / 2, width: logoW, height: logoH }, logoSt]}>
           <Image source={logoSource} contentFit="contain" style={{ width: '100%', height: '100%' }} />
-          <View style={{ ...StyleSheet.absoluteFillObject, borderRadius: logoW / 2, overflow: 'hidden' }}>
+          <View style={[StyleSheet.absoluteFill, { borderRadius: logoW / 2, overflow: 'hidden' }]}>
             <Animated.View style={[{ position: 'absolute', top: -logoH * 0.3, bottom: -logoH * 0.3, left: logoW / 2 - 28, width: 56 }, sweepSt]}><LinearGradient colors={['transparent', 'rgba(255,250,230,0.5)', 'transparent']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} /></Animated.View>
           </View>
         </Animated.View>

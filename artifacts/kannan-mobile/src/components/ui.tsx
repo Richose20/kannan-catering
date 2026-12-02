@@ -1,10 +1,11 @@
 import { ReactNode } from 'react';
-import { Pressable, Text, View, ActivityIndicator, StyleSheet, TextInput, TextInputProps, ViewStyle, ScrollView } from 'react-native';
+import { Pressable, Text, View, ActivityIndicator, StyleSheet, TextInput, TextInputProps, ViewStyle } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, interpolateColor, FadeInDown, FadeIn } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C, F, shadow } from '../theme';
 import { Shimmer } from './Motifs';
 import { Logo } from './Logo';
+import { KeyboardAwareScrollViewCompat } from './KeyboardAwareScrollViewCompat';
 
 const AP = Animated.createAnimatedComponent(Pressable);
 export function GoldButton({ title, onPress, loading, disabled, variant = 'gold', style, small }: { title: string; onPress: () => void; loading?: boolean; disabled?: boolean; variant?: 'gold' | 'green' | 'maroon' | 'ghost'; style?: ViewStyle; small?: boolean }) {
@@ -52,7 +53,6 @@ export const VegMark = ({ type, size = 16 }: { type: 'veg' | 'non_veg'; size?: n
 
 /** Page frame: warm cream ground, deep-green header with logo, serif title. */
 export function Screen({ children, title, tint = C.deepGreen, back, right, scroll = true, logo = true, padBottom = 24 }: { children: ReactNode; title?: string; tint?: string; back?: () => void; right?: ReactNode; scroll?: boolean; logo?: boolean; padBottom?: number }) {
-  const Body = scroll ? ScrollView : View;
   return (
     <View style={{ flex: 1, backgroundColor: '#FBF6EA' }}>
       <LinearGradient colors={['#FFFDF8', '#F6ECD7']} style={StyleSheet.absoluteFill} />
@@ -64,7 +64,9 @@ export function Screen({ children, title, tint = C.deepGreen, back, right, scrol
           {right}
         </View>
       </LinearGradient>
-      <Body style={{ flex: 1 }} {...(scroll ? { contentContainerStyle: { padding: 16, paddingBottom: padBottom }, showsVerticalScrollIndicator: false } : {})}>{scroll ? children : <View style={{ flex: 1, padding: 16 }}>{children}</View>}</Body>
+      {scroll
+        ? <KeyboardAwareScrollViewCompat style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: padBottom + 32 }} showsVerticalScrollIndicator={false}>{children}</KeyboardAwareScrollViewCompat>
+        : <View style={{ flex: 1, padding: 16 }}>{children}</View>}
     </View>
   );
 }

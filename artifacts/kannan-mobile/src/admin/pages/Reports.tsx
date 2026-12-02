@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { CH, T, download, fmtDate, get, inr, label, useAct } from '../kit';
+import { CH, FONT, T, download, fmtDate, get, inr, label, useAct } from '../kit';
 import { GroupBars, Donut, compact } from '../charts';
 import { B, Between, Btn, Card, Chips, DateInput, Empty, Err, Field, H1, H4, Kpis, Loading, Muted, Panel, Rec, Row, Select, Tx } from '../ui';
 import { AdminPage } from '../Shell';
@@ -45,7 +45,7 @@ export default function Reports() {
     {q.isLoading ? <Loading /> : q.error ? <Err e={q.error} /> : <Card title={t[1] + (t[3] ? ` · FY ${fy}-${String(fy + 1).slice(2)}` : '')}>
       {!q.data.rows.length ? <Empty>No records in this period.</Empty> : <>
         {q.data.rows.map((r: any, i: number) => <View key={i} style={{ borderTopWidth: i ? 1 : 0, borderColor: T.line, paddingVertical: 8, gap: 2 }}>
-          {q.data.columns.map((c: any, k: number) => <Between key={c.key} style={{ flexWrap: 'nowrap' }}><Muted s={11.5}>{c.label}</Muted><Tx s={k === 0 ? 13.5 : 12.5} style={{ flexShrink: 1, textAlign: 'right', fontFamily: k === 0 || c.money ? 'Poppins_600SemiBold' : undefined }}>{cell(c, r[c.key])}</Tx></Between>)}</View>)}
+          {q.data.columns.map((c: any, k: number) => <Between key={c.key} style={{ flexWrap: 'nowrap' }}><Muted s={11.5}>{c.label}</Muted><Tx s={k === 0 ? 13.5 : 12.5} style={{ flexShrink: 1, textAlign: 'right', fontFamily: k === 0 || c.money ? FONT.bold : undefined }}>{cell(c, r[c.key])}</Tx></Between>)}</View>)}
         {q.data.totals && <View style={{ backgroundColor: T.kpi, borderRadius: 12, padding: 10, gap: 2 }}><B style={{ color: T.g1 }}>Total</B>{q.data.columns.filter((c: any) => q.data.totals[c.key] !== undefined).map((c: any) => <Between key={c.key}><Muted>{c.label}</Muted><B s={13}>{cell(c, q.data.totals[c.key])}</B></Between>)}</View>}</>}
     </Card>}
   </AdminPage>;

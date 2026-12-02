@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { T, fmtDate, get, inr, label, send, useAct } from '../kit';
+import { FONT, T, fmtDate, get, inr, label, send, useAct } from '../kit';
 import { B, Badge, Between, Btn, Card, DL, DateInput, Empty, Err, FoodDot, H1, Input, Kpis, LinkTx, Loading, Muted, Rec, Row, Select, Ta, Tx, askConfirm } from '../ui';
 import { AdminPage, useCan, useGo } from '../Shell';
 import InvoiceModal from '../InvoiceModal';
@@ -36,7 +36,7 @@ export default function Workspace() {
           <View style={{ flex: 1 }}><Select title="Assign to" value={t.assignedTo} onChange={(x) => setT({ ...t, assignedTo: x })} options={[['', 'Unassigned'], ...(staff.data ?? []).filter((s) => s.active).map((s) => [String(s.id), `${s.name} · ${label(s.role)}`] as [string, string])]} /></View></Row>
         <Btn kind="primary" title="Add" disabled={t.title.trim().length < 2} onPress={() => run(async () => { await send('POST', `/admin/bookings/${id}/tasks`, { title: t.title.trim(), dueDate: t.dueDate || null, assignedTo: t.assignedTo ? Number(t.assignedTo) : null }); setT({ title: '', dueDate: '', assignedTo: '' }); refresh(); })} /></View>}
       {!d.tasks.length ? <Empty>No tasks yet.</Empty> : d.tasks.map((k: any) => <Rec key={k.id}>
-        <Text style={{ fontFamily: 'Poppins_500Medium', fontSize: 14, color: T.ink, textDecorationLine: k.status === 'done' ? 'line-through' : 'none', opacity: k.status === 'done' ? 0.6 : 1 }}>{k.title}</Text>
+        <Text style={{ fontFamily: FONT.med, fontSize: 14, color: T.ink, textDecorationLine: k.status === 'done' ? 'line-through' : 'none', opacity: k.status === 'done' ? 0.6 : 1 }}>{k.title}</Text>
         <Muted>{k.assignee_name ?? '—'} · Due {fmtDate(k.due_date)}</Muted>
         <Row><View style={{ flex: 1 }}><Select title="Task status" value={k.status} onChange={(x) => run(async () => { await send('PATCH', `/admin/tasks/${k.id}`, { status: x }); refresh(); })} options={[['todo', 'To do'], ['doing', 'In progress'], ['done', 'Done']]} /></View>
           {manage && <Btn small kind="ghost" title="Remove" onPress={() => run(async () => { await send('DELETE', `/admin/tasks/${k.id}`); refresh(); })} />}</Row></Rec>)}</Card>

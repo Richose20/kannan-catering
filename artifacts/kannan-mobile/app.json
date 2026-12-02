@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.richose.kannancatering",
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFF8E1"

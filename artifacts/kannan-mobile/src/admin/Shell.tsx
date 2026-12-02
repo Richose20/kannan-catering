@@ -1,6 +1,6 @@
 // Native port of the uploaded admin App.tsx shell: sticky topbar (title, bell, avatar), floating tabbar, "Everything" sheet.
 import { useState, type ReactNode } from 'react';
-import { Modal, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, RefreshControl, Text, View } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
@@ -43,8 +43,8 @@ export function AdminPage({ children, perm, scroll = true, onRefresh, refreshing
       <Pressable accessibilityRole="button" accessibilityLabel="Menu" onPress={() => setSheet(true)} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#E8723A', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FF375F' }}>
         <Text style={{ fontFamily: FONT.bold, fontSize: 13, color: '#fff' }}>{initials}</Text></Pressable>
     </View>
-    {scroll ? (form ? <KeyboardAwareScrollViewCompat keyboardShouldPersistTaps="handled" contentContainerStyle={pad} refreshControl={rc}>{body}</KeyboardAwareScrollViewCompat>
-      : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={pad} refreshControl={rc}>{body}</ScrollView>) : <View style={{ flex: 1 }}>{body}</View>}
+    {scroll ? <KeyboardAwareScrollViewCompat keyboardShouldPersistTaps="handled" contentContainerStyle={pad} refreshControl={rc}>{body}</KeyboardAwareScrollViewCompat>
+      : <View style={{ flex: 1 }}>{body}</View>}
     <View style={[{ position: 'absolute', left: 12, right: 12, bottom: Math.max(12, ins.bottom), flexDirection: 'row', padding: 6, borderRadius: 26, backgroundColor: 'rgba(255,253,247,0.97)', borderWidth: 1, borderColor: T.line }, { shadowColor: '#082E19', shadowOpacity: 0.2, shadowRadius: 17, shadowOffset: { width: 0, height: 12 }, elevation: 10 }]}>
       {[...tabs.map(([to, l]) => [to, l === 'Dashboard' ? 'Home' : l, META[to][0]] as const), ['__more', 'More', 'more'] as const].map(([to, l, ic]) => {
         const on = to === '__more' ? sheet : act === to;

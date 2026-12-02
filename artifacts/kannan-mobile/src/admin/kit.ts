@@ -32,7 +32,10 @@ export const NAV: [string, string, string][] = [['/', 'Dashboard', 'dashboard.vi
   ['/bookings', 'Bookings', 'calendar.view'], ['/payments', 'Payments', 'payments.view'], ['/expenses', 'Expenses', 'expenses.manage'], ['/reports', 'Reports', 'reports.view'], ['/menu', 'Menu', 'menu.manage'], ['/customers', 'Customers', 'crm.view'], ['/settings', 'Settings', 'calendar.view'], ['/staff', 'Staff', 'staff.manage']];
 export const TAB = ['/', '/requests', '/calendar', '/bookings'];
 
-export const FONT = { display: 'PlayfairDisplay_700Bold', body: 'Poppins_400Regular', med: 'Poppins_500Medium', bold: 'Poppins_600SemiBold', ta: 'NotoSansTamil_500Medium', taB: 'NotoSansTamil_700Bold' };
+const SYSTEM_FONT = Platform.select({ ios: 'System', android: undefined, web: 'system-ui' });
+const SYSTEM_MED = Platform.select({ ios: 'System', android: 'sans-serif-medium', web: 'system-ui' });
+const SYSTEM_BOLD = Platform.select({ ios: 'System', android: 'sans-serif-bold', web: 'system-ui' });
+export const FONT = { display: SYSTEM_BOLD, body: SYSTEM_FONT, med: SYSTEM_MED, bold: SYSTEM_BOLD, ta: SYSTEM_FONT, taB: SYSTEM_BOLD };
 export const shadow = { shadowColor: '#3C300A', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
 
 export const label = (s?: string | null) => (s ?? '').replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());

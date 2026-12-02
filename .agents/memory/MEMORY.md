@@ -1,0 +1,1 @@
+- [Replit PDF testing](replit-pdf-testing.md) — use system Chromium and a longer test timeout for multi-PDF scenarios.

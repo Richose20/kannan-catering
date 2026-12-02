@@ -24,9 +24,10 @@ import { errorHandler } from './lib/validate.js';
 
 export const app = express();
 app.set('trust proxy', 1);
+const replitPreview = config.nodeEnv === 'development' && !!process.env.REPLIT_DEV_DOMAIN;
 app.use(helmet({ contentSecurityPolicy: { directives: {
   defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'], fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-  imgSrc: ["'self'", 'data:', 'blob:'], connectSrc: ["'self'"], objectSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"] } }, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  imgSrc: ["'self'", 'data:', 'blob:'], connectSrc: ["'self'"], objectSrc: ["'none'"], frameAncestors: replitPreview ? ["'self'", 'https://replit.com', 'https://*.replit.com', 'https://*.replit.dev'] : ["'none'"], baseUri: ["'self'"], formAction: ["'self'"] } }, frameguard: replitPreview ? false : { action: 'sameorigin' }, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 const origins = config.corsOrigins;
 if (config.nodeEnv === 'production' && !origins.length) throw new Error('Set CORS_ORIGINS (comma-separated https origins) in production');
 app.disable('x-powered-by');

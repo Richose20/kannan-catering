@@ -1,5 +1,5 @@
 // Dev: local API. Production build served by the API itself: same origin.
-const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? (import.meta.env.DEV ? 'http://localhost:4000' : window.location.origin);
+const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? window.location.origin;
 export const API = BASE;
 /** Where the single sign-in / customer sign-up lives. */
 export const goHome = () => { const w = window as any; if (w.__portalHome) w.__portalHome(); else window.location.assign((import.meta.env.VITE_PORTAL_URL as string | undefined) ?? '/'); };

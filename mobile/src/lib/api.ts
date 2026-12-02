@@ -2,8 +2,8 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
-const base = process.env.EXPO_PUBLIC_API_URL ?? (Constants.expoConfig?.extra?.apiUrl as string) ?? 'http://localhost:4000';
-export const API_URL = Platform.OS === 'web' ? (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000') : base;
+const base = process.env.EXPO_PUBLIC_API_URL ?? (Constants.expoConfig?.extra?.apiUrl as string) ?? 'http://10.0.2.2:4000';
+export const API_URL = Platform.OS === 'web' ? (process.env.EXPO_PUBLIC_API_URL ?? window.location.origin) : base;
 
 // SecureStore on device, localStorage on web.
 export const storage = {
@@ -19,9 +19,10 @@ export const setTokens = (t: typeof tokens) => { tokens = t; };
 export const setLogoutHandler = (fn: () => void) => { onLogout = fn; };
 
 async function raw(path: string, init: RequestInit = {}, auth = true) {
+  const apiPath = Platform.OS === 'web' ? `/api${path}` : path;
   const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(init.headers as Record<string, string>) };
   if (auth && tokens) headers.Authorization = `Bearer ${tokens.access}`;
-  return fetch(API_URL + path, { ...init, headers });
+  return fetch(API_URL + apiPath, { ...init, headers });
 }
 let refreshing: Promise<boolean> | null = null;
 async function refresh() {

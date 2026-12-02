@@ -8,9 +8,10 @@
 
 ## Run
 Use the **Start application** workflow, which runs `bash scripts/start-replit.sh`.
-It builds the staff portal and serves the existing backend on `0.0.0.0:5000`.
-The landing page is `/`, the staff portal is `/portal/`, and API health is `/health`.
-Frontend requests use the same origin; no public localhost URLs are needed.
+It builds the customer app and staff portal, then serves both with the existing
+backend on `0.0.0.0:5000`.
+The customer app opens at `/`, the staff portal is `/portal/`, and API health is
+`/health`. Frontend requests use the same origin; no public localhost URLs are needed.
 
 The first visit to `/portal/` asks the owner to create the Super Admin account.
 No default account or demo bookings were created. Complete this setup before sharing
@@ -57,8 +58,8 @@ browsers and exceed Vitest's default five-second limit. The setup verification
 passed all 72 tests using an isolated temporary schema and temporary test-only
 staff account; both were removed afterward.
 
-## Mobile app
-The native customer app is not launched by the staff-portal workflow.
-Use the original Expo flow from `mobile/` after installing its dependencies, with
-`EXPO_PUBLIC_API_URL` set to the externally reachable API URL. Localhost on a phone
+## Native mobile app
+The workflow serves the customer's Expo web export. To run the native app locally,
+use the original Expo flow from `mobile/` after installing its dependencies and set
+`EXPO_PUBLIC_API_URL` to the externally reachable API URL. Localhost on a phone
 does not refer to this Replit server. Native APK builds use the existing EAS setup.

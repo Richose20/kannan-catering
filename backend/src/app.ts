@@ -34,6 +34,26 @@ app.disable('x-powered-by');
 app.use(cors(origins.length ? { origin: (o, cb) => cb(null, !o || origins.includes(o)), credentials: false, maxAge: 600 } : {}));
 app.use(express.json({ limit: '200kb' }));
 app.get('/health', (_req, res) => res.json({ ok: true }));
+const CUSTOMER_DIST = process.env.CUSTOMER_DIST ? path.resolve(process.env.CUSTOMER_DIST) : '';
+const CUSTOMER_INDEX = CUSTOMER_DIST && path.join(CUSTOMER_DIST, 'index.html');
+if (CUSTOMER_INDEX && fs.existsSync(CUSTOMER_INDEX)) {
+  // Serve Expo Router pages on browser navigations before APIs claim routes such as /menu.
+  app.use((req, res, next) => {
+    const reserved = /^\/(?:api|health|portal|auth|admin|downloads|uploads|notifications|dl)(?:\/|$)/;
+    if (req.method === 'GET' && req.get('sec-fetch-dest') === 'document' && !reserved.test(req.path)) {
+      return res.sendFile(CUSTOMER_INDEX);
+    }
+    next();
+  });
+  app.use(express.static(CUSTOMER_DIST, { index: false, maxAge: '1h', dotfiles: 'deny' }));
+}
+// Keep the API on its existing paths for native clients and provide an /api namespace
+// for web clients whose Expo Router pages share paths such as /menu and /requests.
+app.use((req, _res, next) => {
+  if (req.url === '/api') req.url = '/';
+  else if (req.url.startsWith('/api/')) req.url = req.url.slice(4);
+  next();
+});
 app.use('/auth', rateLimit({ windowMs: 15 * 60_000, limit: process.env.NODE_ENV === 'test' ? 10_000 : 60, standardHeaders: true, legacyHeaders: false }), authRouter);
 const apiLimit = rateLimit({ windowMs: 60_000, limit: process.env.NODE_ENV === 'test' ? 100_000 : 300, standardHeaders: true, legacyHeaders: false });
 const pdfLimit = rateLimit({ windowMs: 60_000, limit: process.env.NODE_ENV === 'test' ? 100_000 : 20, standardHeaders: true, legacyHeaders: false });

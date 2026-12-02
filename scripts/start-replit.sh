@@ -7,6 +7,7 @@ export JWT_SECRET="${JWT_SECRET:-${SESSION_SECRET:?Add JWT_SECRET or SESSION_SEC
 export NODE_ENV=development
 export PORT=5000
 export ADMIN_DIST="$PWD/admin/dist"
+export CUSTOMER_DIST="$PWD/mobile/dist"
 export DOWNLOADS_DIR="$PWD/downloads"
 export CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}"
 if [[ -n "${REPLIT_DEV_DOMAIN:-}" ]]; then
@@ -14,5 +15,6 @@ if [[ -n "${REPLIT_DEV_DOMAIN:-}" ]]; then
 fi
 
 NODE_ENV=production npm --prefix admin run build
+NODE_ENV=production npm --prefix mobile run build:web
 cd backend
 exec npm run dev

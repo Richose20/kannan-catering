@@ -10,6 +10,7 @@ import { adminMenu } from './routes/admin/menu.js';
 import { adminQuotes } from './routes/admin/quotes.js';
 import { adminOps } from './routes/admin/ops.js';
 import { adminFinance } from './routes/admin/finance.js';
+import { adminCrm } from './routes/admin/crm.js';
 import { linkRouter, dlRouter } from './routes/download.js';
 import { adminReports } from './routes/admin/reports.js';
 import { adminBi } from './routes/admin/bi.js';
@@ -51,6 +52,7 @@ app.use('/admin', adminInvoices);
 app.use('/admin', adminCore);
 app.use('/admin', adminOps);
 app.use('/admin', adminFinance);
+app.use('/admin', adminCrm);
 app.use('/admin', adminReports);
 
 // ── Optional hosting of the admin portal + APK download from the same service (single-origin production deploy) ──

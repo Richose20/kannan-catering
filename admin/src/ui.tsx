@@ -7,8 +7,8 @@ export const Badge = ({ s }: { s: string }) => <span className={`badge b-${s}`}>
 export const Card = ({ title, actions, children }: { title?: ReactNode; actions?: ReactNode; children: ReactNode }) =>
   <section className="card">{(title || actions) && <header><h3>{title}</h3><div className="row">{actions}</div></header>}{children}</section>;
 export const Field = ({ l, children }: { l: string; children: ReactNode }) => <label className="field"><span>{l}</span>{children}</label>;
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><div className="modal" role="dialog" aria-label={title}><header><h3>{title}</h3><button className="x" onClick={onClose} aria-label="Close">×</button></header>{children}</div></div>;
+export function Modal({ title, onClose, children, cls }: { title: string; onClose: () => void; children: ReactNode; cls?: string }) {
+  return <div className={`modal-bg ${cls ?? ''}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}><div className={`modal ${cls ?? ''}`} role="dialog" aria-label={title}><header><h3>{title}</h3><button className="x" onClick={onClose} aria-label="Close">×</button></header>{children}</div></div>;
 }
 export function useAct() {
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<unknown>(null);

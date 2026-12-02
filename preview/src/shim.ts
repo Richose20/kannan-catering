@@ -262,7 +262,7 @@ async function route(method: string, path: string, q: Record<string, string>, b:
   }
   if (path === '/auth/login' && method === 'POST') {
     const idf = String(b.phone ?? '').trim(); const u = s.users.find((x: any) => x.phone === idf || (x.username && x.username === idf.toLowerCase()));
-    if (!u || u.pw !== b.password || u.active === false) return err(401, 'Incorrect mobile number or password'); return ok(tokens(u));
+    if (!u || u.pw !== b.password || u.active === false) return err(401, 'Incorrect mobile number or password'); u.lastSeen = now(); save(s); return ok(tokens(u));
   }
   if (path === '/auth/refresh') { const id = Number((/(\d+)$/.exec(b.refreshToken ?? '') ?? [])[1]); const u = s.users.find((x: any) => x.id === id); return u ? ok(tokens(u)) : err(401, 'Session expired'); }
   if (path === '/auth/setup-status') return ok({ needsSetup: !s.users.some((u: any) => u.role !== 'customer') });
@@ -449,6 +449,40 @@ async function route(method: string, path: string, q: Record<string, string>, b:
   if ((m = /^\/admin\/settings\/blocked-dates\/(\d+)$/.exec(path)) && method === 'DELETE') { if ((g = P('settings.manage'))) return g; s.blocked = s.blocked.filter((x: any) => x.id !== Number(m![1])); save(s); return ok({ ok: true }); }
 
   // CRM
+  // ── customer management (mirrors backend/src/routes/admin/crm.ts) ──
+  if (path.startsWith('/admin/crm/')) {
+    const todayS = iso(), custs = () => s.users.filter((u: any) => u.role === 'customer');
+    const led = (u: any) => s.bookings.filter((x: any) => reqOf(s, x.requestId)?.userId === u.id).map((x: any) => { const total = bval(s, x), pd = paid(s, x.id), liveB = ['confirmed', 'completed'].includes(x.status), balance = liveB ? r2(Math.max(0, total - pd)) : 0; const r = reqOf(s, x.requestId);
+      return { id: x.id, booking_no: x.bookingNo, event_date: x.eventDate, slot: x.slot, status: x.status, request_id: r.id, request_no: r.requestNo, function_type: r.functionType, guest_count: r.guestCount, total, paid: pd, balance, overdue: liveB && balance > 0 && x.eventDate < todayS }; }).sort((a: any, c: any) => c.event_date.localeCompare(a.event_date));
+    const money2 = (u: any) => { const l = led(u).filter((x: any) => ['confirmed', 'completed'].includes(x.status)); return { bookings: l.length, business: sumBy(l, (x) => x.total), paid: sumBy(l, (x) => x.paid), due: sumBy(l, (x) => x.balance), overdue: sumBy(l.filter((x: any) => x.overdue), (x) => x.balance) }; };
+    const day = (u: any) => u.lastSeen ? (Date.now() - new Date(u.lastSeen).getTime()) / 864e5 : 1e9;
+    if (path === '/admin/crm/summary') { if ((g = P('crm.view'))) return g; const cs = custs(), ms = cs.map(money2), ym = now().slice(0, 7);
+      return ok({ total: cs.length, active_accounts: cs.filter((u: any) => u.active !== false).length, blocked: cs.filter((u: any) => u.active === false).length, active_30d: cs.filter((u: any) => day(u) <= 30).length, active_7d: cs.filter((u: any) => day(u) <= 7).length,
+        new_this_month: cs.filter((u: any) => String(u.createdAt ?? now()).slice(0, 7) === ym).length, repeat_customers: ms.filter((x: any) => x.bookings > 1).length, with_overdue: ms.filter((x: any) => x.overdue > 0).length,
+        business: sumBy(ms, (x) => x.business), collected: sumBy(ms, (x) => x.paid), due: sumBy(ms, (x) => x.due), overdue: sumBy(ms, (x) => x.overdue) }); }
+    if (path === '/admin/crm/list') { if ((g = P('crm.view'))) return g; const t = (q.q ?? '').trim().toLowerCase(), dg = t.replace(/\D/g, ''), st = q.status ?? 'all';
+      let rows = custs().map((u: any) => ({ id: u.id, name: u.name, phone: u.phone, username: u.username ?? null, email: u.email ?? null, active: u.active !== false, created_at: u.createdAt ?? now(), last_seen: u.lastSeen ?? null, locked_until: null, requests: s.reqs.filter((r: any) => r.userId === u.id).length, ...money2(u) }));
+      rows = rows.filter((x: any) => (!t || x.name.toLowerCase().includes(t) || x.phone.includes(dg || '@@') || (x.username ?? '').includes(t) || (x.email ?? '').toLowerCase().includes(t)) && (st === 'all' || (st === 'active' && x.active) || (st === 'blocked' && !x.active) || (st === 'overdue' && x.overdue > 0) || (st === 'repeat' && x.bookings > 1) || (st === 'new' && Date.now() - new Date(x.created_at).getTime() < 30 * 864e5) || (st === 'inactive30' && (!x.last_seen || Date.now() - new Date(x.last_seen).getTime() > 30 * 864e5))));
+      const key: any = { business: (x: any) => -x.business, overdue: (x: any) => -x.overdue, seen: (x: any) => -(x.last_seen ? +new Date(x.last_seen) : 0), recent: (x: any) => -x.id }; const k = key[q.sort ?? 'recent'];
+      return ok(q.sort === 'name' ? rows.sort((a: any, c: any) => a.name.localeCompare(c.name)) : rows.sort((a: any, c: any) => k(a) - k(c))); }
+    if ((m = /^\/admin\/crm\/(\d+)$/.exec(path)) && method === 'GET') { if ((g = P('crm.view'))) return g; const u = custs().find((x: any) => x.id === Number(m![1])); if (!u) return err(404, 'Customer not found'); const bl = led(u), mm = money2(u);
+      return ok({ id: u.id, name: u.name, phone: u.phone, username: u.username ?? null, email: u.email ?? null, active: u.active !== false, created_at: u.createdAt ?? now(), locked_until: null, failed_logins: 0, last_seen: u.lastSeen ?? null, open_sessions: u.lastSeen ? 1 : 0,
+        requests: s.reqs.filter((r: any) => r.userId === u.id).slice().reverse().map((r: any) => ({ id: r.id, request_no: r.requestNo, status: r.status, function_type: r.functionType, event_date: r.eventDate, guest_count: r.guestCount, created_at: r.createdAt ?? now() })), bookings: bl,
+        payments: s.pays.filter((p: any) => bl.some((x: any) => x.id === p.bookingId)).map((p: any) => ({ id: p.id, receipt_no: p.receiptNo, amount: money(p.amount), method: p.method, paid_on: p.paidOn, status: p.status, booking_no: bl.find((x: any) => x.id === p.bookingId).booking_no })).sort((a: any, c: any) => c.paid_on.localeCompare(a.paid_on)),
+        activity: (u.log ?? []).slice().reverse(), totals: { requests: s.reqs.filter((r: any) => r.userId === u.id).length, bookings: mm.bookings, business: mm.business, paid: mm.paid, due: mm.due, overdue: mm.overdue } }); }
+    if ((m = /^\/admin\/crm\/(\d+)\/(reset-password|active|unlock|sign-out)$/.exec(path)) && method === 'POST') { if ((g = P('crm.manage'))) return g; if (!['super_admin', 'admin'].includes(me.role)) return err(403, 'Only an Admin or Super Admin can change customer accounts');
+      const u = custs().find((x: any) => x.id === Number(m![1])); if (!u) return err(404, 'Customer not found'); const log = (a: string) => { (u.log = u.log ?? []).push({ action: a, created_at: now() }); };
+      if (m[2] === 'reset-password') { if (b.newPassword !== undefined && String(b.newPassword).length < 8) return bad('newPassword', 'Password must be at least 8 characters'); const pw = b.newPassword ?? 'Temp' + Math.random().toString(36).slice(2, 8) + '#7'; u.pw = pw; u.lastSeen = u.lastSeen; log('crm.reset_password'); save(s); return ok({ ok: true, password: b.newPassword ? undefined : pw }); }
+      if (m[2] === 'active') { u.active = !!b.active; log(b.active ? 'crm.activate' : 'crm.deactivate'); save(s); return ok({ ok: true, active: u.active }); }
+      log(m[2] === 'unlock' ? 'crm.unlock' : 'crm.sign_out'); save(s); return ok({ ok: true }); }
+    if ((m = /^\/admin\/crm\/(\d+)$/.exec(path)) && method === 'PATCH') { if ((g = P('crm.manage'))) return g; if (!['super_admin', 'admin'].includes(me.role)) return err(403, 'Only an Admin or Super Admin can change customer accounts');
+      const u = custs().find((x: any) => x.id === Number(m![1])); if (!u) return err(404, 'Customer not found');
+      if (b.phone !== undefined) { if (!/^[6-9]\d{9}$/.test(b.phone)) return bad('phone', 'Enter a valid 10-digit Indian mobile number'); if (s.users.some((x: any) => x.id !== u.id && x.phone === b.phone)) return err(409, 'That mobile number or username is already in use'); }
+      if (b.username) { const un = String(b.username).trim().toLowerCase(); if (!/^[a-z][a-z0-9._-]{2,29}$/.test(un)) return bad('username', 'Username: 3-30 characters, start with a letter, use letters, numbers . _ -'); if (s.users.some((x: any) => x.id !== u.id && (x.username === un || x.phone === un))) return err(409, 'That mobile number or username is already in use'); b.username = un; }
+      if (b.name !== undefined && String(b.name).trim().length < 2) return bad('name', 'Enter a name');
+      for (const k of ['name', 'phone']) if (b[k] !== undefined) u[k] = String(b[k]).trim(); if (b.email !== undefined) u.email = b.email || null; if (b.username !== undefined) u.username = b.username || null; (u.log = u.log ?? []).push({ action: 'crm.update', created_at: now() }); save(s); return ok({ ok: true }); }
+    return err(404, 'Not found');
+  }
   if (path === '/admin/customers' && method === 'GET') { if ((g = P('crm.view'))) return g; const t = (q.q ?? '').trim().toLowerCase(), dg = t.replace(/\D/g, '');
     return ok(s.users.filter((u: any) => u.role === 'customer' && (!t || u.phone.includes(dg || '@@') || u.name.toLowerCase().includes(t))).sort((a: any, c: any) => Number(c.phone === dg) - Number(a.phone === dg) || c.id - a.id).map((u: any) => ({ id: u.id, name: u.name, phone: u.phone, email: u.email, created_at: now(), requests: s.reqs.filter((r: any) => r.userId === u.id).length, bookings: s.bookings.filter((x: any) => ['confirmed', 'completed'].includes(x.status) && reqOf(s, x.requestId).userId === u.id).length }))); }
   if ((m = /^\/admin\/customers\/(\d+)$/.exec(path)) && method === 'GET') { if ((g = P('crm.view'))) return g; const u = s.users.find((x: any) => x.id === Number(m![1]) && x.role === 'customer'); if (!u) return err(404, 'Customer not found'); const rs = s.reqs.filter((r: any) => r.userId === u.id).slice().reverse();

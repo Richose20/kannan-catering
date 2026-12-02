@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.expo/
+web-build/
+*.apk
+*.aab
+.env
+.env.local
+.env.production
+*.log
+.DS_Store
+android/
+ios/

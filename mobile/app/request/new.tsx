@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import Animated, { FadeInRight, FadeOutLeft, useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, {FadeIn, FadeInRight, FadeOutLeft, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Screen, Field, GoldButton, Chip, Tamil, Card, VegMark } from '../../src/components/ui';
 import { DatePick } from '../../src/components/DatePick';
 import { useMenu, estimate } from '../../src/store/menu';
@@ -54,7 +54,7 @@ export default function NewRequest() {
       <View style={{ maxWidth: 640, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>{STEPS.map((s, i) => <Text key={s} style={{ fontFamily: i === step ? F.bodyBold : F.body, fontSize: 12, color: i <= step ? C.maroon : C.inkSoft }}>{i + 1}. {s}</Text>)}</View>
         <View style={{ height: 6, backgroundColor: C.sandal, borderRadius: 3, marginBottom: 16 }}><Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: C.metallicGold }, bar]} /></View>
-        <Animated.View key={step} entering={FadeInRight.springify().damping(18)} exiting={FadeOutLeft}>
+        <Animated.View key={step} entering={FadeIn.duration(320)} exiting={FadeOutLeft}>
           {step === 0 && <Card><Field label="Name" value={f.name} onChangeText={set('name')} error={E('name')} /><Field label="Mobile" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" maxLength={10} error={E('phone')} /><Field label="Email (optional)" value={f.email} onChangeText={set('email')} autoCapitalize="none" error={E('email')} /><Field label="Your address (optional)" value={f.address} onChangeText={set('address')} multiline /></Card>}
           {step === 1 && <Card>
             <Text style={lbl}>Function</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>{FUNCS.map(([k, l]) => <Chip key={k} label={l} active={f.func === k} onPress={() => set('func')(k)} color={C.maroon} />)}</ScrollView>

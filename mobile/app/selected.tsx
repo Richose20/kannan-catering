@@ -1,6 +1,6 @@
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import Animated, { SlideInDown, FadeIn } from 'react-native-reanimated';
+import Animated, {FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useMenu, estimate } from '../src/store/menu';
 import { Tamil, GoldButton, VegMark } from '../src/components/ui';
 import { Stepper } from '../src/components/Cards';
@@ -14,7 +14,7 @@ export default function Selected() {
   return (
     <View style={{ flex: 1, justifyContent: 'flex-end' }}>
       <Animated.View entering={FadeIn} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(30,10,0,0.55)' } as never}><Pressable style={{ flex: 1 }} onPress={() => r.back()} /></Animated.View>
-      <Animated.View entering={SlideInDown.springify().damping(18)} style={{ backgroundColor: C.cream, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '85%', width: '100%', maxWidth: 640, alignSelf: 'center', borderTopWidth: 3, borderColor: C.metallicGold, padding: 18 }}>
+      <Animated.View entering={SlideInDown.duration(300)} style={{ backgroundColor: C.cream, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '85%', width: '100%', maxWidth: 640, alignSelf: 'center', borderTopWidth: 3, borderColor: C.metallicGold, padding: 18 }}>
         <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: C.gold, marginBottom: 10 }} />
         <Text style={{ fontFamily: F.display, fontSize: 28, color: C.maroon }}>Your selected menu</Text>
         <ScrollView style={{ marginVertical: 8 }}>

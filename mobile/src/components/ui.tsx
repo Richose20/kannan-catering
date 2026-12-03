@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Pressable, Text, View, ActivityIndicator, StyleSheet, TextInput, TextInputProps, ViewStyle, ScrollView } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, interpolateColor, FadeInDown, FadeIn } from 'react-native-reanimated';
+import Animated, {FadeIn, FadeInDown, interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C, F, shadow } from '../theme';
 import { Shimmer } from './Motifs';
@@ -43,7 +43,7 @@ export const Tamil = ({ children, size = 16, color = C.ink, bold, style, numberO
   <Text numberOfLines={numberOfLines} style={[{ fontFamily: bold ? F.tamilBold : F.tamil, fontSize: size, color, lineHeight: size * 1.55 }, style]}>{children}</Text>;
 
 export const Card = ({ children, style, delay = 0 }: { children: ReactNode; style?: ViewStyle; delay?: number }) =>
-  <Animated.View entering={FadeInDown.delay(delay).springify().damping(16)} style={[{ backgroundColor: '#FFFDF5', borderRadius: 22, borderWidth: 1, borderColor: C.line, padding: 16 }, shadow, style]}>{children}</Animated.View>;
+  <Animated.View entering={FadeIn.delay(delay).duration(320)} style={[{ backgroundColor: '#FFFDF5', borderRadius: 22, borderWidth: 1, borderColor: C.line, padding: 16 }, shadow, style]}>{children}</Animated.View>;
 
 export const VegMark = ({ type, size = 16 }: { type: 'veg' | 'non_veg'; size?: number }) => {
   const c = type === 'veg' ? C.green : C.deepRed;

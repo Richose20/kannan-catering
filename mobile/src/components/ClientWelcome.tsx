@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import Animated, { ZoomIn, FadeIn } from 'react-native-reanimated';
+import Animated, {FadeIn, ZoomIn } from 'react-native-reanimated';
 import { FlowerFall } from './FlowerFall';
 import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
@@ -43,7 +43,7 @@ export function ClientWelcome() {
   return (
     <Modal transparent visible animationType="fade" onRequestClose={() => close()}>
       <View style={{ flex: 1, backgroundColor: 'rgba(15,25,20,0.55)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-        <Animated.View entering={ZoomIn.springify().damping(16)} style={{ width: '100%', maxWidth: 420, backgroundColor: '#FFFDF5', borderRadius: 26, padding: 22, borderWidth: 1, borderColor: '#E8D9A8' }}>
+        <Animated.View entering={FadeIn.duration(300)} style={{ width: '100%', maxWidth: 420, backgroundColor: '#FFFDF5', borderRadius: 26, padding: 22, borderWidth: 1, borderColor: '#E8D9A8' }}>
           <Text style={{ fontFamily: F.bodyBold, fontSize: 11, letterSpacing: 2, color: C.gold }}>KANNAN A TO Z CATERING</Text>
           <Text style={{ fontFamily: F.display, fontSize: 28, color: C.deepGreen, marginTop: 4 }}>{rows.length ? `Welcome back, ${first}!` : `Welcome, ${first}!`}</Text>
           <View style={{ marginTop: 12, gap: 10 }}>

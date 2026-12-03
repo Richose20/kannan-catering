@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { ScrollView, View, KeyboardAvoidingView, Platform, Text, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, {FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Logo } from './Logo';
 import { IMG } from '../assets';
 import { C, F, shadow } from '../theme';
@@ -16,7 +16,7 @@ export function AuthFrame({ title, subtitle, children }: { title: string; subtit
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={{ padding: 20, paddingTop: W * 0.42, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
             <Logo height={110} framed={false} blend />
-            <Animated.View entering={FadeInDown.delay(120).duration(500)} style={{ width: '100%', backgroundColor: '#FFFDF8', borderRadius: 24, padding: 22, marginTop: 14, borderWidth: 1, borderColor: '#EFE3C8', ...shadow }}>
+            <Animated.View entering={FadeIn.delay(120).duration(400)} style={{ width: '100%', backgroundColor: '#FFFDF8', borderRadius: 24, padding: 22, marginTop: 14, borderWidth: 1, borderColor: '#EFE3C8', ...shadow }}>
               <Text style={{ fontFamily: F.serif, fontSize: 28, color: C.deepGreen }}>{title}</Text>
               <Text style={{ fontFamily: F.body, fontSize: 13, color: C.inkSoft, marginBottom: 18 }}>{subtitle}</Text>
               {children}

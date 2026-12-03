@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeInDown, useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
+import Animated, {FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { C, F, shadow, inr } from '../theme';
 import { Tamil, VegMark } from './ui';
@@ -36,7 +36,7 @@ export function DishRow({ d, qty, onAdd, onStep }: { d: Dish; qty: number; onAdd
   const pop = useSharedValue(1); const a = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   const add = () => { pop.value = withSequence(withSpring(1.18), withSpring(1)); onAdd(); };
   return (
-    <Animated.View entering={FadeInDown.springify().damping(16)} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFDF5', borderRadius: 18, borderWidth: 1, borderColor: C.line, padding: 10, marginBottom: 10, gap: 10 }}>
+    <Animated.View entering={FadeIn.duration(320)} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFDF5', borderRadius: 18, borderWidth: 1, borderColor: C.line, padding: 10, marginBottom: 10, gap: 10 }}>
       <View style={{ width: 54, height: 54, borderRadius: 14, overflow: 'hidden' }}><Thumb url={d.imageUrl} type={d.foodType} h={54} cat={d.categoryCode} id={d.id} /></View>
       <View style={{ flex: 1 }}><View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><VegMark type={d.foodType} size={13} /><Text style={{ fontFamily: F.body, fontSize: 10.5, color: C.inkSoft }}>{d.categoryName}</Text></View>
         <Tamil size={14.5} bold>{d.nameTa}</Tamil><Text style={{ fontFamily: F.body, fontSize: 11, color: C.inkSoft }}>{d.price ? inr(d.price) : 'Priced on quotation'}</Text></View>

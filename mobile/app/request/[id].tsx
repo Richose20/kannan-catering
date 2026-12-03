@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, Text, Pressable, TextInput, Linking, Platform, Share } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import Animated, { ZoomIn, FadeIn } from 'react-native-reanimated';
+import Animated, {FadeIn, ZoomIn } from 'react-native-reanimated';
 import { Screen, Card, Tamil, VegMark, Empty, GoldButton } from '../../src/components/ui';
 import { FlowerFall } from '../../src/components/FlowerFall';
 import { Skeleton } from '../../src/components/Motifs';
@@ -54,8 +54,8 @@ export default function RequestDetail() {
     <View style={{ flex: 1 }}>
       <Screen title="Request" back={() => (done ? r.replace('/(tabs)/requests') : r.back())} tint={C.maroon}>
         {q.isLoading ? <Skeleton h={200} /> : q.isError || !d ? <Empty title="Request not found" /> : <View style={{ maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-          {done && <Animated.View entering={ZoomIn.springify()} style={{ alignItems: 'center', marginBottom: 14 }}><View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: C.deepGreen, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: C.metallicGold }}><Text style={{ color: '#FFE9A8', fontSize: 44 }}>✓</Text></View><Text style={{ fontFamily: F.display, fontSize: 28, color: C.deepGreen, marginTop: 8 }}>Request submitted</Text></Animated.View>}
-          {justConfirmed && <Animated.View entering={ZoomIn.springify()} style={{ backgroundColor: C.deepGreen, borderRadius: 18, padding: 16, marginBottom: 12, alignItems: 'center' }}><Text style={{ fontFamily: F.display, fontSize: 24, color: '#FFE9A8', textAlign: 'center' }}>Your booking is confirmed!</Text><Text style={{ fontFamily: F.body, fontSize: 13, color: '#FFF8E1', textAlign: 'center', marginTop: 4 }}>Thank you for choosing Kannan A to Z Catering. We will take care of every detail of your {d.functionType} on {d.eventDate}.</Text></Animated.View>}
+          {done && <Animated.View entering={FadeIn.duration(300)} style={{ alignItems: 'center', marginBottom: 14 }}><View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: C.deepGreen, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: C.metallicGold }}><Text style={{ color: '#FFE9A8', fontSize: 44 }}>✓</Text></View><Text style={{ fontFamily: F.display, fontSize: 28, color: C.deepGreen, marginTop: 8 }}>Request submitted</Text></Animated.View>}
+          {justConfirmed && <Animated.View entering={FadeIn.duration(300)} style={{ backgroundColor: C.deepGreen, borderRadius: 18, padding: 16, marginBottom: 12, alignItems: 'center' }}><Text style={{ fontFamily: F.display, fontSize: 24, color: '#FFE9A8', textAlign: 'center' }}>Your booking is confirmed!</Text><Text style={{ fontFamily: F.body, fontSize: 13, color: '#FFF8E1', textAlign: 'center', marginTop: 4 }}>Thank you for choosing Kannan A to Z Catering. We will take care of every detail of your {d.functionType} on {d.eventDate}.</Text></Animated.View>}
           <Card><Text style={{ fontFamily: F.body, fontSize: 11, color: C.inkSoft }}>REQUEST ID</Text><Text selectable style={{ fontFamily: F.display, fontSize: 28, color: C.maroon }}>{d.requestNo}</Text>
             <View style={{ alignSelf: 'flex-start', backgroundColor: STATUS[d.status].color, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 4, marginTop: 4 }}><Text style={{ color: '#fff', fontFamily: F.bodyBold, fontSize: 12 }}>{STATUS[d.status].label}</Text></View>
             <Text style={{ fontFamily: F.body, fontSize: 12, color: C.inkSoft, marginTop: 6 }}>{STATUS[d.status].hint}</Text></Card>

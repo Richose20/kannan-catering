@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import Animated, { FadeInDown, FadeInRight, useSharedValue, useAnimatedStyle, withSpring, withTiming, withSequence } from 'react-native-reanimated';
+import Animated, {FadeIn, FadeInDown, FadeInRight, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { LoopBanner, SlideImage } from '../../src/components/LoopBanner';
 import { Logo } from '../../src/components/Logo';
 import { PackageCard } from '../../src/components/Cards';
@@ -99,7 +99,7 @@ export default function Home() {
           </LinearGradient>
 
           {/* Function categories (overlaps hero) */}
-          <Animated.View entering={FadeInDown.springify().damping(16)} style={{ marginHorizontal: 14, marginTop: -44, backgroundColor: '#FFFDF8', borderRadius: 24, paddingVertical: 14, paddingHorizontal: 6, flexDirection: 'row', flexWrap: 'wrap', ...shadow }}>
+          <Animated.View entering={FadeIn.duration(320)} style={{ marginHorizontal: 14, marginTop: -44, backgroundColor: '#FFFDF8', borderRadius: 24, paddingVertical: 14, paddingHorizontal: 6, flexDirection: 'row', flexWrap: 'wrap', ...shadow }}>
             {FUNCS.map((f) => (
               <Pressable key={f.label} onPress={() => go(f.to)} style={{ width: '20%', alignItems: 'center', paddingVertical: 6 }} accessibilityLabel={f.label}>
                 <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: '#FFF4DC', borderWidth: 1, borderColor: '#EBD9A8', alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={f.icon} size={27} color="#8A5A12" /></View>
@@ -108,8 +108,8 @@ export default function Home() {
           </Animated.View>
 
           {/* Explore menus */}
-          <Animated.View entering={FadeInDown.delay(120).springify().damping(16)}><Head title="Explore Menus" onAll={() => r.push('/(tabs)/menu')} /></Animated.View>
-          <Animated.View entering={FadeInDown.delay(200).springify().damping(16)} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 14 }}>
+          <Animated.View entering={FadeIn.delay(120).duration(320)}><Head title="Explore Menus" onAll={() => r.push('/(tabs)/menu')} /></Animated.View>
+          <Animated.View entering={FadeIn.delay(200).duration(320)} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 14 }}>
             <ExploreCard img={IMG.veg} title="Pure Veg Menus" sub={'Traditional South Indian\nVeg Catering'} colors={['#145A32', '#0E4526']} onPress={() => r.push({ pathname: '/(tabs)/menu', params: { type: 'veg' } })} />
             <ExploreCard img={IMG.nonVeg} title="Non-Veg Menus" sub={'Authentic Non-Veg\nCatering'} colors={['#9B111E', '#6A0A12']} onPress={() => r.push({ pathname: '/(tabs)/menu', params: { type: 'non_veg' } })} />
           </Animated.View>
@@ -117,10 +117,10 @@ export default function Home() {
           {/* Popular packages */}
           <Head title="Popular Packages" icon={<MaterialCommunityIcons name="fire" size={26} color="#F4511E" />} onAll={() => r.push('/(tabs)/menu')} />
           {popular.isLoading ? <View style={{ paddingHorizontal: 14 }}><Skeleton h={220} /></View> :
-            <DepthRow data={popularList} itemW={150} render={(p, i) => <Animated.View entering={FadeInRight.delay(i * 70).springify().damping(15)}><PackageCard p={p} width={150} index={i} onPress={() => r.push(`/package/${p.id}`)} onAdd={() => select(p)} added={pkg?.id === p.id} /></Animated.View>} />}
+            <DepthRow data={popularList} itemW={150} render={(p, i) => <Animated.View entering={FadeIn.delay(i * 70).duration(320)}><PackageCard p={p} width={150} index={i} onPress={() => r.push(`/package/${p.id}`)} onAdd={() => select(p)} added={pkg?.id === p.id} /></Animated.View>} />}
 
           {/* Today's special */}
-          {special && <Animated.View entering={FadeInDown.springify().damping(16)} style={{ marginHorizontal: 14, marginTop: 22, borderRadius: 20, overflow: 'hidden', ...shadow }}>
+          {special && <Animated.View entering={FadeIn.duration(320)} style={{ marginHorizontal: 14, marginTop: 22, borderRadius: 20, overflow: 'hidden', ...shadow }}>
             <LinearGradient colors={['#A3121F', '#6E0A12']} style={{ padding: 10, paddingTop: 0 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 46 }}><MaterialCommunityIcons name="room-service-outline" size={26} color="#F6DC84" /><Text style={{ fontFamily: F.serif, fontSize: 21, color: '#fff' }}>Today's Special</Text></View>
               <View style={{ position: 'absolute', right: 0, top: 0, width: 130, height: 56 }}><Image source={IMG.jasmineCorner} contentFit="cover" style={{ width: '100%', height: '100%' }} /><LinearGradient colors={['#A3121F', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 0 }} style={{ position: 'absolute', inset: 0 } as never} /></View>

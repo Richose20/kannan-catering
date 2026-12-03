@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: >
+    Kannan's existing Express API. The original customer and staff contracts,
+    including token refresh, remain unchanged. Read-only public endpoints are
+    described here; the imported routers remain authoritative for staff actions.
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /health:
+    get:
+      operationId: kannanHealth
+      summary: Existing API health endpoint
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+  /auth/setup-status:
+    get:
+      operationId: getSetupStatus
+      summary: Whether first-run staff setup is available
+      responses:
+        "200":
+          description: Setup availability
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [needsSetup]
+                properties:
+                  needsSetup:
+                    type: boolean
+  /menu/categories:
+    get:
+      operationId: getMenuCategories
+      summary: Active menu categories in display order
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+  /menu/packages:
+    get:
+      operationId: getMenuPackages
+      summary: Active catering packages
+      parameters:
+        - {name: type, in: query, schema: {type: string, enum: [veg, non_veg]}}
+        - {name: category, in: query, schema: {type: string}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: featured, in: query, schema: {type: string, enum: ["1"]}}
+      responses:
+        "200":
+          description: Packages including category labels and numeric prices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
